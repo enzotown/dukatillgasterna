@@ -16,6 +16,9 @@
 (function () {
   'use strict';
 
+  // Skolappar's snippet (kotten.js from skolappar.org): rounds for a teacher's class mode
+  const report = (name, value) => window.skolappar?.event(name, value);
+
   var cv = document.getElementById('c');
   var ctx = cv.getContext('2d');
   var errs = [];
@@ -792,7 +795,9 @@
     G.gnistor = [];
     G.timers = [];
     G.tid = 0; G.hintT = 0; G.mat = 0; G.glod = null; G.sagtPlacera = 0;
+    G.fel = 0;   /* things put on a place that already had one (for the round's result) */
     G.fas = 'spel';
+    report('round_start');   /* a round = one table to set */
     layout();
     efter(300, function () { say('Duka till gästerna.', true); });
     efter(1500, function () {
@@ -829,6 +834,9 @@
     if (G.fas !== 'spel') return;
     G.fas = 'byter';
     G.stjarnor = Math.max(G.stjarnor, G.runda + 1);
+    /* the share of the things put on a guest's place that went to a free place */
+    var behov = G.gaster.length * G.saker.length;
+    report('round_done', Math.round(100 * behov / (behov + G.fel)));
     G.hand = null;
     G.mat = 0;
     fanfar();
@@ -846,6 +854,7 @@
     var g = G.gaster[gi];
     if (!g) return false;
     if (g.har[kind]) {
+      if (G.fas === 'spel') { G.fel++; report('hint'); }
       nej();
       say('Oj, där finns redan ' + ARTIKEL[kind].obest + '.', true);
       return false;
@@ -1049,6 +1058,7 @@
       }
       if (saknas) {
         G.glod = saknas;
+        report('hint');
         say('Titta, här fattas ' + ARTIKEL[saknas].obest + '.', true);
       }
     }
